@@ -5,6 +5,7 @@
 }
 
 html {
+  color-scheme: only light; /* no automatic dark mode */
   background: #bfe6f8;
 }
 
