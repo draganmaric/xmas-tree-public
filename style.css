@@ -1,0 +1,552 @@
+/* Layout and animation. The drawings themselves are made in tree.js. */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #bfe6f8;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  font-family: "Balsamiq Sans", "Comic Neue", "Chalkboard SE", sans-serif;
+  color: #1d3f33;
+}
+
+svg {
+  display: block;
+  overflow: visible;
+}
+
+/* ---------- scenery ---------- */
+/* Stays put behind the page. #dusk and #night fade in over the day sky. */
+#sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(#58b7ec, #a5dcf6 55%, #e4f6fd);
+}
+
+#sun {
+  position: absolute;
+  top: 7vh;
+  right: 9vw;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: #ffe58a;
+  box-shadow:
+    0 0 0 18px #ffe58a55,
+    0 0 0 42px #ffe58a30;
+}
+
+#dusk,
+#night {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+#dusk {
+  background: linear-gradient(#5b4a9c, #d8668c 38%, #ff9a5c 66%, #ffd98a);
+}
+
+#night {
+  background: linear-gradient(#0a1238, #1b2a63 60%, #38508f);
+}
+
+#night svg {
+  width: 100%;
+  height: 100%;
+}
+
+#moon {
+  position: absolute;
+  top: 9vh;
+  left: 9vw;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 16px #fdf6d826,
+    0 0 0 40px #fdf6d814;
+}
+
+#sun,
+#moon {
+  will-change: transform;
+}
+
+/* On phones, tuck them into the gap beside the tree. */
+@media (max-width: 700px) {
+  #sun,
+  #moon {
+    width: 66px;
+    height: 66px;
+  }
+  #sun {
+    right: 6px;
+    box-shadow:
+      0 0 0 9px #ffe58a55,
+      0 0 0 20px #ffe58a30;
+  }
+  #moon {
+    left: 6px;
+    box-shadow:
+      0 0 0 9px #fdf6d826,
+      0 0 0 20px #fdf6d814;
+  }
+}
+
+/* --night goes from 0 (day) to 1, set by tree.js as you scroll. */
+.tintFill {
+  fill: color-mix(in srgb, var(--fill), #14235c calc(var(--night, 0) * 68%));
+}
+
+.tintLine {
+  stroke: color-mix(in srgb, var(--line), #14235c calc(var(--night, 0) * 68%));
+}
+
+#clouds {
+  position: absolute;
+  inset: 0;
+}
+
+/* The branch gradient, top to bottom, and the snow on the branches. */
+.leaf1 {
+  stop-color: color-mix(in srgb, #0f5a3a, #06203a calc(var(--night, 0) * 60%));
+}
+
+.leaf2 {
+  stop-color: color-mix(in srgb, #1d8450, #0a2c48 calc(var(--night, 0) * 60%));
+}
+
+.leaf3 {
+  stop-color: color-mix(in srgb, #2ea35f, #10385a calc(var(--night, 0) * 60%));
+}
+
+.frost {
+  fill: color-mix(in srgb, #fff, #6f8fce calc(var(--night, 0) * 60%));
+}
+
+.cloud {
+  position: absolute;
+  top: 0;
+  will-change: transform;
+}
+
+/* Three layers of hills, moved by tree.js at different speeds. */
+.hills {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 62vh;
+  will-change: transform;
+}
+
+/* In front of the tree, but clicks pass through it. */
+#snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ---------- tree ---------- */
+/* The scrolling part. tree.js sets its height. */
+#world {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#heading {
+  position: absolute;
+  top: 5vh;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 16px;
+  text-align: center;
+  color: #fff;
+  font-size: clamp(2.2rem, 7vw, 4.6rem);
+  line-height: 1.05;
+  text-shadow: 0 4px 0 #2a7fb4;
+}
+
+#star {
+  position: absolute;
+  left: 50%;
+  width: 170px;
+  margin-left: -85px;
+  z-index: 1000;
+}
+
+#star svg {
+  animation: wiggle 4s ease-in-out infinite;
+}
+
+/* Glow around the star. */
+#star::before {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  border-radius: 50%;
+  background: radial-gradient(#fff6c4cc, #fff6c400 65%);
+}
+
+#tree {
+  position: absolute;
+  left: 50%;
+  top: 0;
+}
+
+.tier {
+  position: absolute;
+  left: 0;
+}
+
+/* Layers far from the screen are hidden, to keep scrolling smooth. */
+.tier:not(.on) > svg {
+  display: none;
+}
+
+/* Lights twinkle in four groups, each a little later than the last. */
+.bulb {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+.g1 {
+  animation-delay: -0.6s;
+}
+
+.g2 {
+  animation-delay: -1.2s;
+}
+
+.g3 {
+  animation-delay: -1.8s;
+}
+
+/* Photo ornaments. --c is the frame colour, set by tree.js. */
+.photo {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  transform-origin: 50% -12%;
+  animation: swing 5s ease-in-out infinite;
+}
+
+.photo .cap {
+  position: absolute;
+  left: 50%;
+  bottom: 97%;
+  width: 26%;
+  transform: translateX(-50%);
+}
+
+.photo .ball {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 10px solid var(--c);
+  background: var(--c);
+  box-shadow:
+    0 0 0 4px #ffffffd9,
+    0 14px 0 4px #0b3d2a55;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+
+/* The shine on the glass. */
+.photo .ball::after {
+  content: "";
+  position: absolute;
+  left: 11%;
+  top: 9%;
+  width: 26%;
+  height: 15%;
+  border-radius: 50%;
+  background: #ffffff8c;
+  transform: rotate(-38deg);
+}
+
+/* Shown when there are no photos yet. */
+.photo.empty {
+  cursor: default;
+}
+
+.photo.empty .ball {
+  display: grid;
+  place-items: center;
+  padding: 14%;
+  text-align: center;
+  color: #fff;
+  font-size: 1.15rem;
+}
+
+/* ---------- base ---------- */
+#base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+#ground {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+}
+
+#trunk {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #6d4022 0 22%, #8a5530 22% 70%, #7a4827 70%);
+  border-radius: 0 0 26px 26px;
+}
+
+#presents {
+  position: absolute;
+  left: 50%;
+  z-index: 1200;
+}
+
+.present {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  transition: transform 0.2s;
+}
+
+.present:hover {
+  transform: scale(1.06) rotate(-2deg);
+}
+
+.present .lid {
+  transition: transform 0.6s cubic-bezier(0.2, 1.5, 0.5, 1);
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+}
+
+/* The lid pops off when a present is opened. */
+.present.open .lid {
+  transform: translate(18%, -70%) rotate(32deg);
+}
+
+#hint {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 10px 22px;
+  border-radius: 99px;
+  background: #fff;
+  color: #b3202c;
+  font-weight: 700;
+  font-size: 1.1rem;
+  box-shadow: 0 5px 0 #0b3d2a40;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+#hint span {
+  display: inline-block;
+  animation: nudge 1.2s ease-in-out infinite;
+}
+
+#hint.gone {
+  opacity: 0;
+}
+
+/* ---------- dialogs ---------- */
+/* Dialogs fill the window, so that the confetti can too. */
+dialog {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 20px;
+  border: 0;
+  background: none;
+  overflow: hidden;
+}
+
+dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+dialog::backdrop {
+  background: #0b2c3fb3;
+  animation: fade 0.5s;
+}
+
+#confetti {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The message card. It waits for the lid to pop before appearing. */
+.card {
+  position: relative;
+  width: min(540px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 38px 34px 32px;
+  text-align: center;
+  background: #fffaf0;
+  border: 8px solid #d32f3c;
+  border-radius: 30px;
+  box-shadow:
+    0 0 0 6px #fff,
+    0 18px 0 6px #0b2c3f55;
+  animation: pop 0.6s 0.55s cubic-bezier(0.2, 1.5, 0.5, 1) backwards;
+}
+
+.card h2 {
+  margin: 0 0 14px;
+  font-size: clamp(1.9rem, 6vw, 2.7rem);
+  line-height: 1.1;
+  color: #c22532;
+}
+
+.card p {
+  margin: 0 0 18px;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.card #msgSign {
+  font-weight: 700;
+  color: #1f7a4c;
+}
+
+.card p:empty {
+  display: none;
+}
+
+dialog button {
+  font:
+    700 1.1rem "Balsamiq Sans",
+    sans-serif;
+  color: #fff;
+  background: #1f7a4c;
+  border: 0;
+  border-radius: 99px;
+  padding: 12px 30px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #125032;
+}
+
+dialog button:hover {
+  background: #26905a;
+}
+
+/* The large photo, with the button below it. */
+dialog[open]#viewer {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 18px;
+}
+
+#viewerImg {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  border: 10px solid #fff;
+  border-radius: 16px;
+}
+
+/* A clear outline for people using the keyboard. */
+:focus-visible {
+  outline: 4px solid #ffd23f;
+  outline-offset: 5px;
+  border-radius: 20px;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
+  }
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-8deg);
+  }
+}
+
+/* Respect the "reduce motion" setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

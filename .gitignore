@@ -1,0 +1,10 @@
+__pycache__/
+.DS_Store
+Thumbs.db
+
+# Private: your photos and their names, your message, and the key that unlocks docs/
+images/*
+!images/.gitkeep
+.tree-key
+config.js
+images.js

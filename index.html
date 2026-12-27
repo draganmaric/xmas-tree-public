@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A Very Long Christmas Tree</title>
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Scenery: stays put while the tree scrolls past, apart from a little parallax. -->
+    <div id="sky" aria-hidden="true">
+      <div id="dusk"></div>
+      <div id="night"></div>
+      <div id="sun"></div>
+      <div id="moon">
+        <svg viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="55" fill="#fdf6d8" />
+          <g fill="#e6dcb4">
+            <circle cx="34" cy="36" r="11" />
+            <circle cx="74" cy="28" r="7" />
+            <circle cx="70" cy="70" r="14" />
+            <circle cx="32" cy="76" r="6" />
+          </g>
+        </svg>
+      </div>
+      <div id="clouds"></div>
+      <svg class="hills" id="far" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice">
+        <path
+          fill="#a9cfe8"
+          d="M0 260 L170 90 L300 220 L470 40 L660 250 L800 130 L960 270 L1140 60 L1330 240 L1460 120 L1600 250 V500 H0Z"
+        />
+        <path
+          fill="#fff"
+          d="M170 90 L112 148 l30 -6 l22 22 l26 -24 l36 12Z M470 40 L396 120 l36 -8 l30 28 l34 -30 l46 14Z M800 130 L757 172 l26 -4 l18 16 l20 -18 l26 6Z M1140 60 L1066 136 l38 -8 l32 28 l34 -30 l48 14Z M1460 120 L1416 164 l26 -4 l18 18 l22 -18 l28 8Z"
+        />
+      </svg>
+      <svg class="hills" id="mid" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice">
+        <path fill="#d3eaf6" d="M0 210 Q220 90 470 200 T930 190 T1330 170 T1600 200 V500 H0Z" />
+        <g id="midTrees"></g>
+      </svg>
+      <svg class="hills" id="near" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice">
+        <path fill="#eef8fd" d="M0 270 Q260 170 560 280 T1080 290 T1600 240 V500 H0Z" />
+        <g id="nearTrees"></g>
+        <g id="cabinA" transform="translate(250 178)"></g>
+        <g id="cabinB" transform="translate(1290 212) scale(.85)"></g>
+      </svg>
+    </div>
+    <canvas id="snow" aria-hidden="true"></canvas>
+
+    <!-- The scrolling part. tree.js fills in the heading, tree and presents. -->
+    <main id="world">
+      <h1 id="heading"></h1>
+      <div id="star" aria-hidden="true">
+        <svg viewBox="-100 -100 200 200">
+          <path
+            d="M0 -84 L25 -31 L82 -25 L40 15 L51 72 L0 44 L-51 72 L-40 15 L-82 -25 L-25 -31Z"
+            fill="#ffd23f"
+            stroke="#e79a17"
+            stroke-width="8"
+            stroke-linejoin="round"
+          />
+          <path d="M0 -62 L18 -22 L60 -17 L0 6Z" fill="#fff1a8" opacity=".8" />
+          <g fill="#7a4a10">
+            <ellipse cx="-14" cy="4" rx="4.5" ry="6.5" />
+            <ellipse cx="14" cy="4" rx="4.5" ry="6.5" />
+          </g>
+          <path
+            d="M-11 18 Q0 30 11 18"
+            fill="none"
+            stroke="#7a4a10"
+            stroke-width="4.5"
+            stroke-linecap="round"
+          />
+          <g fill="#ff9a62" opacity=".7">
+            <circle cx="-27" cy="15" r="6" />
+            <circle cx="27" cy="15" r="6" />
+          </g>
+        </svg>
+      </div>
+      <div id="tree"></div>
+      <div id="base">
+        <svg id="ground" viewBox="0 0 1600 600" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#fff" d="M0 90 Q400 0 800 10 T1600 80 V600 H0Z" />
+          <path fill="#e3f2fb" d="M0 330 Q420 240 860 310 T1600 290 V600 H0Z" />
+        </svg>
+        <div id="trunk" aria-hidden="true"></div>
+        <div id="presents"></div>
+      </div>
+    </main>
+
+    <div id="hint" aria-hidden="true">Scroll down <span>↓</span></div>
+
+    <!-- The message, shown when a present is opened. -->
+    <dialog id="party" aria-labelledby="msgTitle">
+      <canvas id="confetti" aria-hidden="true"></canvas>
+      <div class="card">
+        <h2 id="msgTitle"></h2>
+        <p id="msgBody"></p>
+        <p id="msgSign"></p>
+        <button type="button" data-close autofocus>Close</button>
+      </div>
+    </dialog>
+
+    <!-- The large view of a photo. -->
+    <dialog id="viewer" aria-label="Photo">
+      <img id="viewerImg" alt="" />
+      <button type="button" data-close autofocus>Close</button>
+    </dialog>
+
+    <!-- Shared colours for every ornament. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs id="defs"></defs>
+    </svg>
+
+    <!-- Order matters: tree.js uses the other two. build-private.mjs swaps these for unlock.js. -->
+    <script src="config.js"></script>
+    <script src="images.js"></script>
+    <script src="tree.js"></script>
+  </body>
+</html>
